@@ -7,9 +7,9 @@ A small full-stack app built with the **PERN** stack:
 | Letter | Tech | Job in this app | Where to look |
 |---|---|---|---|
 | **P** | PostgreSQL | Stores the tasks in a `tasks` table | `server/schema.sql` |
-| **E** | Express | REST API: `GET/POST/PATCH/DELETE /api/tasks` | `server/index.js` |
+| **E** | Express | REST API: `GET/POST/PATCH/DELETE /api/tasks` | `server/app.js` |
 | **R** | React | The UI you click on | `client/src/App.jsx` |
-| **N** | Node.js | Runs the Express server (and the dev tools) | `server/` |
+| **N** | Node.js | Runs the Express server (and the dev tools) | `server/index.js` |
 
 ## Features
 
@@ -88,6 +88,20 @@ npm run dev                            # open http://localhost:5173
 ```
 
 ---
+
+## Put it online with Vercel (free public link)
+
+On Vercel the React app is served as static files, and the Express app runs as one serverless function (`api/index.js`). `vercel.json` sends every `/api/...` request to Express. The database is a free **Neon** Postgres that Vercel connects for you.
+
+1. Go to **vercel.com/new** and click **Import** next to `pern-task-tracker`.
+2. Leave every setting as it is (`vercel.json` already sets them) and click **Deploy**. The first deploy builds fine, but the API won't work yet because there's no database.
+3. In your new project, open the **Storage** tab → **Create Database** → **Neon** (Serverless Postgres) → pick the **Free** plan and a US West region → **Create**, then **Connect** it to the project. This adds `DATABASE_URL` for you.
+4. Open the **Deployments** tab → **⋯** on the latest deployment → **Redeploy**.
+5. Open your link (like `pern-task-tracker.vercel.app`) and add a task. The table is created automatically on the first request.
+
+Every `git push` to `main` now redeploys the site automatically.
+
+**Check it:** `https://YOUR-LINK.vercel.app/api/health` should show `{"ok":true}`. If it shows an error, open the project's **Logs** tab.
 
 ## Put it on GitHub
 

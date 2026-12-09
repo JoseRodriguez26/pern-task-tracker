@@ -5,9 +5,14 @@
   "description": "Beginner-friendly PERN stack (PostgreSQL, Express, React, Node) practice app",
   "scripts": {
     "setup": "npm install && npm install --prefix server && npm install --prefix client && npm run db:init --prefix server",
-    "dev": "concurrently -n api,web -c blue,green \"npm run dev --prefix server\" \"npm run dev --prefix client\""
+    "dev": "concurrently -n api,web -c blue,green \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "build": "npm install --prefix server && npm install --prefix client --include=dev && npm run build --prefix client",
+    "start": "node server/index.js"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

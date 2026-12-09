@@ -1,6 +1,7 @@
 // One shared connection pool to Postgres.
 // DATABASE_URL looks like: postgres://user:password@host:5432/dbname
-require('dotenv').config({ quiet: true });
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true }); // reads server/.env
 const { Pool, types } = require('pg');
 
 // Return DATE columns as plain 'YYYY-MM-DD' strings instead of JS Dates,
@@ -9,8 +10,10 @@ types.setTypeParser(1082, (value) => value);
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
-  console.error('Missing DATABASE_URL. Copy server/.env.example to server/.env and fill it in.');
-  process.exit(1);
+  throw new Error(
+    'Missing DATABASE_URL. Locally: copy server/.env.example to server/.env. ' +
+    'On Vercel: add a Neon database in the Storage tab, then redeploy.'
+  );
 }
 
 // Hosted databases (Neon, Supabase, Render) need SSL; local ones don't.
