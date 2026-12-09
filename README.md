@@ -2,6 +2,8 @@
 
 ![Screenshot of the PERN Task Tracker](docs/screenshot.png)
 
+**🔗 Live demo: https://pern-task-tracker.vercel.app**
+
 A small full-stack app built with the **PERN** stack:
 
 | Letter | Tech | Job in this app | Where to look |
