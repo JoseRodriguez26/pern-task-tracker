@@ -1,7 +1,11 @@
 // One shared connection pool to Postgres.
 // DATABASE_URL looks like: postgres://user:password@host:5432/dbname
-require('dotenv').config();
-const { Pool } = require('pg');
+require('dotenv').config({ quiet: true });
+const { Pool, types } = require('pg');
+
+// Return DATE columns as plain 'YYYY-MM-DD' strings instead of JS Dates,
+// so time zones can't shift a due date by one day.
+types.setTypeParser(1082, (value) => value);
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {

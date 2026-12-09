@@ -1,5 +1,7 @@
 # PERN Task Tracker
 
+![Screenshot of the PERN Task Tracker](docs/screenshot.png)
+
 A small full-stack app built with the **PERN** stack:
 
 | Letter | Tech | Job in this app | Where to look |
@@ -8,6 +10,16 @@ A small full-stack app built with the **PERN** stack:
 | **E** | Express | REST API: `GET/POST/PATCH/DELETE /api/tasks` | `server/index.js` |
 | **R** | React | The UI you click on | `client/src/App.jsx` |
 | **N** | Node.js | Runs the Express server (and the dev tools) | `server/` |
+
+## Features
+
+- Add tasks with a **priority** (high / medium / low) and an optional **due date**
+- Check tasks off, **double-click to rename** (Enter saves, Esc cancels), click the priority chip to change it
+- **Filter** by All / Active / Done, and **search** as you type
+- **Progress bar** and an overdue count, calculated by Postgres (`GET /api/stats`)
+- "Due today", "Due tomorrow" and "2 days late" badges
+- **Clear completed** in one click, pop-up messages for every action, and a **dark mode** that's remembered
+- Tasks sort themselves: unfinished first, then by priority, then by due date
 
 **How a click becomes data:** React calls `fetch('/api/tasks')` → Express handles the route → `pg` runs a SQL query on Postgres → the rows come back as JSON → React updates state and re-renders.
 
@@ -96,23 +108,27 @@ npm run dev                            # open http://localhost:5173
 | Method | Route | Body | Returns |
 |---|---|---|---|
 | GET | `/api/health` | | `{ ok: true }` if the DB is reachable |
-| GET | `/api/tasks` | | All tasks, newest first |
-| POST | `/api/tasks` | `{ "title": "..." }` | The new task (201) |
-| PATCH | `/api/tasks/:id` | `{ "title"?: "...", "done"?: true }` | The updated task |
+| GET | `/api/tasks` | | All tasks, sorted by done, priority, due date |
+| GET | `/api/stats` | | `{ total, done, overdue }` |
+| POST | `/api/tasks` | `{ "title": "...", "priority"?: "high", "due_date"?: "2026-12-31" }` | The new task (201) |
+| PATCH | `/api/tasks/:id` | any of `title`, `done`, `priority`, `due_date` | The updated task |
+| DELETE | `/api/tasks/completed` | | `{ deleted: 3 }` |
 | DELETE | `/api/tasks/:id` | | 204 No Content |
+
+Bad input gets a `400` with an `{ "error": "..." }` message, and a missing task gets a `404`.
 
 ## Practice challenges (each touches all four letters)
 
-1. **Due dates:** add a `due_date DATE` column, an `<input type="date">`, and sort by it.
-2. **Filters:** add All / Active / Done buttons. Try it in React first, then with `GET /api/tasks?done=true` in SQL.
-3. **Clear completed:** a button that calls `DELETE /api/tasks?done=true`.
-4. **Categories:** a second table `categories` with a foreign key from `tasks`, and a `JOIN` in the GET route.
-5. **Validation:** return 400 if the title is over 100 characters, and show the error in React.
+1. **Server-side filters:** move the All / Active / Done filter into SQL with `GET /api/tasks?done=true`.
+2. **Notes:** add a `notes TEXT` column and a way to expand a task to edit them.
+3. **Categories:** a second table `categories` with a foreign key from `tasks`, and a `JOIN` in the GET route.
+4. **Undo delete:** keep the deleted task in state for 5 seconds and offer an Undo button in the pop-up.
+5. **Drag to reorder:** add a `position INTEGER` column and save the new order with a PATCH.
 6. **Deploy:** put the database on Neon and the API + client on Render.
 
 ## Common errors
 
 - **`Missing DATABASE_URL`**: you haven't created `server/.env`. Run `cp server/.env.example server/.env`.
 - **`ECONNREFUSED ...:5432`**: Postgres isn't running, or the URL host/port is wrong.
-- **`relation "tasks" does not exist`**: run `npm run db:init --prefix server`.
+- **`relation "tasks" does not exist`** or **`column "priority" does not exist`**: restart `npm run dev`. The server creates and upgrades the table every time it starts.
 - **React shows "Request failed (500)"**: check the `[api]` lines in the terminal for the real error.
