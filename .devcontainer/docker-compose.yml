@@ -1,0 +1,19 @@
+# Codespaces starts two containers: one for your code, one for Postgres.
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/javascript-node:22
+    volumes:
+      - ../..:/workspaces:cached
+    command: sleep infinity
+    network_mode: service:db   # so "localhost:5432" reaches Postgres
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: pern_practice
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

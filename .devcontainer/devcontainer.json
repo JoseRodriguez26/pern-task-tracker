@@ -1,0 +1,15 @@
+{
+  "name": "PERN practice",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "forwardPorts": [5173, 5000],
+  "portsAttributes": {
+    "5173": { "label": "React app", "onAutoForward": "openBrowser" },
+    "5000": { "label": "Express API" }
+  },
+  "postCreateCommand": "cp -n server/.env.example server/.env && npm run setup",
+  "customizations": {
+    "vscode": { "extensions": ["ckolkman.vscode-postgres", "dbaeumer.vscode-eslint"] }
+  }
+}
